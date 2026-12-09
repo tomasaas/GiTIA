@@ -1,54 +1,57 @@
 # GiTIA
 
-Versjonskontroll av TIA Portal-prosjekter for et lite team, litt som GitHub Desktop.
-Ett felles git-repo (Bitbucket eller GitHub) med én mappe per prosjekt. Hver mappe har det nyeste arkivet
-(`Prosjekt.zapNN`, lagret i Git LFS) og en `lock.txt` når noen har sjekket prosjektet ut.
-Historikken er git-historikken. Det trengs ingen egen server.
+Version control for TIA Portal projects in a small team, a bit like GitHub Desktop.
+Use one shared Git repository (Bitbucket or GitHub) with one folder per project. Each folder contains
+the latest archive (`Project.zapNN`, stored in Git LFS) and a `lock.txt` file while someone has checked out the project.
+The Git history is the project history. No dedicated server is required.
 
-## Arbeidsflyt
+## Workflow
 
-1. **Morgen:** velg prosjekt → **Sjekk ut**. Prosjektet låses i ditt navn, og nyeste versjon lastes ned som
-   `dato_hvem_prosjekt.zapNN` til nedlastingsmappen. Åpne den i TIA (Retrieve).
-   Har du allerede nyeste versjon lokalt, holder det med **Lås**.
-2. **Kveld:** **Last opp ny versjon** → velg prosjekt (eller *Nytt prosjekt…*), skriv hva som er endret og hvem som laster opp.
-   Appen kobler seg til TIA som kjører, kompilerer alle enheter (spør om du vil fortsette hvis det feiler), lagrer,
-   arkiverer til arkivmappen og laster opp. Låsen din frigjøres.
-   Feiler TIA-delen, viser appen hva som gikk galt og hvordan du gjør det manuelt, og lar deg velge .zap-filen selv.
-   På anlegg der oppetid er viktigst: slå på *Spør hvor godt endringen er testet* under **Innstillinger**, så må du også
-   skrive hvor godt endringen er testet på anlegget (vises i egen kolonne i historikken).
-   Med *Vis kommentarfelt* kan du også skrive en valgfri kommentar ved opplasting.
+1. **In the morning:** select a project and choose **Check out (Sjekk ut)**. The project is locked under your name,
+   and the latest version is downloaded to the downloads folder as `date_user_project.zapNN`. Open it in TIA (Retrieve).
+   If you already have the latest version locally, choose **Lock (Lås)** instead.
+2. **In the evening:** choose **Upload new version (Last opp ny versjon)**, select a project (or *New project… (Nytt prosjekt…)*),
+   then enter what changed and who is uploading. The app connects to the running TIA instance, compiles all devices
+   (and asks whether to continue if compilation fails), saves and archives the project, then uploads it. Your lock is released.
+   If the TIA step fails, the app explains what went wrong and how to do it manually, and lets you select the `.zap` file yourself.
+   For plants where uptime is the top priority, enable *Ask how well the change has been tested (Spør hvor godt endringen er testet)*
+   under **Settings (Innstillinger)**. You will then also be asked to describe how well the change has been tested on the plant;
+   this appears in a separate history column.
+   With *Show comment field (Vis kommentarfelt)* enabled, you can also add an optional upload comment.
 
-Historikken har kolonnene *Hva er endret*, *Testet* og *Kommentar*. Dobbeltklikk på en versjon
-for å rette beskrivelsen (alle kan gjøre det), f.eks. fra «IKKE TESTET» til «Testet OK», eller skrive en kommentar (f.eks. om en kjent feil).
-Git-historikken skrives aldri om: den nye teksten lagres i `meldinger.txt` i prosjektmappen. I selve commit-meldingen står
-feltene som `[Testet: …] [Kommentar: …] hva som er endret`.
+The history shows *What changed (Hva er endret)*, *Tested (Testet)*, and *Comment (Kommentar)* columns. Double-click a version
+to edit its description (anyone can do this), for example, changing “NOT TESTED” to “Tested OK”, or adding a comment
+about a known issue.
+The Git history is never rewritten: the updated text is stored in `meldinger.txt` in the project folder. The commit message itself
+contains the fields `[Tested: …] [Comment: …]` followed by the change description.
 
-Andres utsjekker vises i rødt. Laster du ned et prosjekt noen andre har sjekket ut, får du en tydelig advarsel.
-Glemt utsjekk kan brytes med **Bryt låsen**.
+Other users' checkouts are shown in red. If you download a project that someone else has checked out, you will see a clear warning.
+An abandoned checkout can be cleared with **Break lock (Bryt låsen)**.
 
-## Oppsett
+## Setup
 
-- Ett nytt, tomt repo på Bitbucket eller GitHub, med Git LFS (begge har det). Alle må ha skrivetilgang.
-- På hver PC:
-  - [Git for Windows](https://git-scm.com) (har Git LFS og Git Credential Manager; første gang åpnes et innloggingsvindu).
-  - TIA Portal **V21** med Openness, og Windows-brukeren i gruppen **Siemens TIA Openness** (logg av/på etterpå).
-    Første gang appen kobler til, spør TIA om tilgang: svar *Yes*.
-- Start `GiTIA.exe`, fyll inn repo-adressen og navnet ditt under **Innstillinger**.
+- Create an empty repository on Bitbucket or GitHub with Git LFS enabled (both support it). Everyone needs write access.
+- On each PC:
+  - [Git for Windows](https://git-scm.com), which includes Git LFS and Git Credential Manager. A sign-in window opens the first time.
+  - TIA Portal **V21** with Openness, and your Windows user added to the **Siemens TIA Openness** group (sign out and back in afterward).
+    The first time the app connects, TIA will ask for access; choose *Yes*.
+- Start `GiTIA.exe`, then enter the repository URL and your name under **Settings (Innstillinger)**.
 
-Innstillinger ligger i `%APPDATA%\GiTIA\settings.xml`, appens egen kopi av repoet i `%LOCALAPPDATA%\GiTIA\`.
+Settings are stored in `%APPDATA%\GiTIA\settings.xml`; the app's local copy of the repository is stored in `%LOCALAPPDATA%\GiTIA\`.
 
-## Bygge
+## Build
 
-Krever .NET SDK og TIA Portal V21 installert (koden refererer Openness-DLL-en derfra).
+Requires the .NET SDK and TIA Portal V21 installed (the code references the Openness DLL from that installation).
 
 ```
 dotnet build GiTIA.sln
 dotnet test tests/GiTIA.Core.Tests
 ```
 
-Del `src/GiTIA/bin/Release/net48/GiTIA.exe` med kollegaene (bygg med `dotnet build GiTIA.sln -c Release`). Exe-en er én fil uten andre DLL-er: Siemens-DLL-ene lastes fra TIA-installasjonen.
+Share `src/GiTIA/bin/Release/net48/GiTIA.exe` with your colleagues (build it with `dotnet build GiTIA.sln -c Release`).
+The EXE is a single file with no other DLLs; Siemens DLLs are loaded from the TIA installation.
 
-## Begrensninger
+## Limitations
 
-- Bare TIA Portal V21. En annen versjon krever at `Siemens.Engineering.Base`-referansen og registernøkkelen i `Tia.cs` endres og appen bygges på nytt.
-- Arkivene er store. Hver opplasting lagres i Git LFS, så følg med på lagringskvoten hos Bitbucket/GitHub.
+- TIA Portal V21 only. Supporting another version requires changing the `Siemens.Engineering.Base` reference and the registry key in `Tia.cs`, then rebuilding the app.
+- Archives are large. Every upload is stored in Git LFS, so keep an eye on your Bitbucket/GitHub storage quota.
